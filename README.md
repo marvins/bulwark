@@ -1,19 +1,18 @@
 # bulwark
 
-A small MicroPython UI toolkit for framebuffer displays: retained
-widget tree → box-tree layout → pixel-format `Surface` → duck-typed
-`Display`/`Input` HAL. Keys-and-buttons first; LCD-class targets
-(RP2040/PicoCalc) and the MicroPython unix port.
+A small MicroPython UI toolkit for framebuffer displays: widgets keep
+their state, render into a framebuffer, and the framebuffer goes to
+whatever driver you plug in. Keys and buttons for input.
 
-## Status
-
-Design-phase. The interface spec is
-[docs/design.md](docs/design.md) — conforming drivers, inputs,
-surfaces, and widgets are interchangeable ("just work"); adapters can
-bridge foreign stacks like LVGL.
-
-## Layout (planned)
+## Layout
 
 - `docs/design.md` — interface spec (Display, Input, Surface, Widget, App)
 - `src/bulwark/` — the library (micropython dialect)
 - `ports/` — platform glue (unix/SDL display + keys, board wrappers)
+
+## Action Items
+
+- [ ] Decide whether `Color` stays a full class or reverts to plain
+      `(r,g,b)` tuples + a `pack()` function — a class only earns its
+      weight if we add color math (`blend`/`dim`) for theming; see
+      `src/bulwark/colors.py`

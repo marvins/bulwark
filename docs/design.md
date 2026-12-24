@@ -1,31 +1,8 @@
 # Bulwark — Design
 
-Bulwark is a small MicroPython UI toolkit: a retained widget tree whose
-widgets emit box-subtrees, rasterized by a shared layout engine into a
-pixel-format-policy framebuffer, flushed through a duck-typed display
-HAL. It targets microcontrollers (RP2040/PicoCalc-class hardware) and
-the MicroPython unix port for development.
-
-## Goals
-
-- **App-shell vocabulary** — header/status bars, scrollable
-  transcript, text input, pixel canvas — not a general touch toolkit.
-- **Spec-first** — the Interface below is the contract. Conforming
-  drivers, inputs, surfaces, and widgets are interchangeable without
-  code changes; conforming adapters make foreign stacks (e.g. LVGL)
-  "just work".
-- **Pure MicroPython core** — no dataclasses, no enum, no ABCs.
-  Everything is duck-typed against this document.
-- **Drivers own transport** — bulwark never writes device drivers;
-  it hands a `framebuf`-compatible view to whatever the board vendor
-  or community already ships.
-
-## Non-goals
-
-- CSS/theming engines, compositors, dirty-region tracking (v1).
-- Touch-first widgets (menus, sliders, dialogs) — input is
-  keys/buttons until a use case appears.
-- Real-time rendering — a calculator UI repaints on state change.
+Bulwark is a small MicroPython UI toolkit: widgets keep their state,
+render into a framebuffer, and the framebuffer goes to whatever driver
+you plug in.
 
 ## Architecture
 
@@ -52,14 +29,8 @@ flowchart TD
 
 ## Interface
 
-Versioned as `bulwark.INTERFACE_VERSION` (currently `1`). Breaking a
-rule here is a spec change; additive changes bump minor.
-
 ### Conventions
 
-- **Duck typing only** — no `abc`, no registration; an object conforms
-  by providing the listed names. A `//` comment marks each member
-  Required or Optional.
 - **Units** are physical pixels. Origin is top-left; `x` right, `y`
   down. Rects are `(x, y, w, h)` tuples.
 - **Colors** are `(r, g, b)` tuples of ints `0..255` at every API
