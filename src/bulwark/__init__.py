@@ -24,9 +24,12 @@ Top-level package: re-exports the pieces most apps need first
 top CHANGELOG.md entry — all three bump together (see CLAUDE.md).
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
+#  Project Modules
 from . import colors
+from .app import App
+from .events import Key, KeyEvent
 from .surface import Surface
 
-__all__ = ["Surface", "colors"]
+__all__ = ["Surface", "colors", "App", "Key", "KeyEvent"]

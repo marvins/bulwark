@@ -70,8 +70,12 @@ class PPM_Display:
             path, self.width, self.height))
 
     def _next_path(self) -> str:
-        """First present() uses the path as-is; later calls suffix
-        a 4-digit frame counter."""
+        """Resolve the output path for the next frame.
+
+        Returns:
+            The configured path unchanged for the first ``present()``;
+            ``name.NNNN.ext`` with a 4-digit frame counter after that.
+        """
         if self._n == 0:
             self._n += 1
             return self._path

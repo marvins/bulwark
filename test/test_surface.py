@@ -22,6 +22,7 @@ Any assert failure or exception fails the file; run_tests.sh reports
 per-file pass/fail and exits nonzero on any failure.
 """
 
+#  Project Modules
 from bulwark import Surface, colors
 from bulwark.display.ppm import PPM_Display
 
@@ -70,6 +71,13 @@ def main():
     assert s3.get_pixel(0, 0) == 0xFFFF
     assert s3.get_pixel(7, 7) == 0xFFFF
 
+    # --- text ------------------------------------------------------------
+    st = Surface(8, 8)
+    st.text(0, 0, "A", colors.WHITE)
+    lit = any(st.get_pixel(x, y) == 0xFFFF
+              for y in range(8) for x in range(8))
+    assert lit, "framebuf text should light some pixels"
+
     # --- view / blit / scroll ------------------------------------------
     v = s3.view()
     assert v.pixel(0, 0) == 0xFFFF                 # shares the buffer
@@ -90,6 +98,14 @@ def main():
         assert False, "rgb24 pack should raise"
     except ValueError:
         pass
+
+    # Color.lerp: endpoints, midpoint, tuple inputs
+    assert colors.Color.lerp(colors.RED, colors.CYAN, 0) == colors.RED
+    assert colors.Color.lerp(colors.RED, colors.CYAN, 1) == colors.CYAN
+    mid = colors.Color.lerp(colors.BLACK, colors.WHITE, 0.5)
+    assert mid == (127, 127, 127)
+    assert colors.Color.lerp((0, 0, 0), (100, 100, 100), 0.5) \
+        == (50, 50, 50)
 
     # --- PPM_Display contract ------------------------------------------
     d = PPM_Display(8, 4, path="/tmp/bulwark_test.ppm")

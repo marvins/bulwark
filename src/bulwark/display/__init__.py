@@ -15,10 +15,12 @@
 #
 #    Purpose:  bulwark.display - Display protocol implementations
 #              (docs/design.md). Each module is one driver backend:
-#              `ppm` (file dump, no hardware) today; sdl/st7789 later.
+#              `ppm` (file dump, no hardware) and `sdl` (the
+#              sdl_display user C module) today; st7789 later.
 """bulwark.display - Display protocol implementations.
 
 Import the backend you need, e.g.::
 
     from bulwark.display.ppm import PPM_Display
+    from bulwark.display.sdl import SDL_Display
 """

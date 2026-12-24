@@ -61,6 +61,25 @@ class Color:
         return ((self.r & 0xF8) << 8) | ((self.g & 0xFC) << 3) \
             | (self.b >> 3)
 
+    @staticmethod
+    def lerp(a, b, t: float) -> "Color":
+        """Linear blend between two colors.
+
+        Args:
+            a: start `Color` (or (r,g,b) tuple).
+            b: end `Color` (or (r,g,b) tuple).
+            t: blend position, 0.0 = ``a`` .. 1.0 = ``b``.
+
+        Returns:
+            A new `Color` with each channel interpolated and
+            truncated to int.
+        """
+        ar, ag, ab = a
+        br, bg, bb = b
+        return Color(int(ar + (br - ar) * t),
+                     int(ag + (bg - ag) * t),
+                     int(ab + (bb - ab) * t))
+
     def __iter__(self):
         yield self.r
         yield self.g

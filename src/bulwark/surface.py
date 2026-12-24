@@ -169,6 +169,17 @@ class Surface:
         """
         self._view.scroll(dx, dy)
 
+    def text(self, x: int, y: int, s: str, color) -> None:
+        """Draw a string in framebuf's built-in 8x8 monospace font.
+
+        Args:
+            x:     left edge of the first glyph.
+            y:     top edge.
+            s:     text; glyphs are fixed 8x8, single row.
+            color: `Color`, (r,g,b) tuple, or packed int.
+        """
+        self._view.text(s, x, y, self._to_packed(color))
+
     def blit(self, src, x: int, y: int) -> None:
         """Draw another framebuffer at offset (x, y).
 
