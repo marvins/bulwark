@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.3.0] - 2026-12-24
+
+### Added
+
+- `Vector_Font` + `bulwark/fonts/hershey.py` — per-codepoint vector
+  stroke font (ASCII + lowercase greek); `bold`/`italic` styling,
+  arbitrary scale, tofu fallback for missing codepoints
+- `Surface` clipping — `set_clip`/`clear_clip`; `pixel`, `fill_rect`,
+  `rect`, `line`, `text` honor it (mask/Bresenham fallback paths)
+- `Panel` scrolling — content taller than the inner rect gets a
+  scrollbar + arrow/PageUp/PageDown keys; panel becomes focusable
+  when overflowing; `content_size(w)` child hint
+- `samples/04_font_viewer/` — charset inspector: Tab_View charsets,
+  scale/color/font/bold/italic keys; greek+math tabs
+- `test/test_font.py`
+
+## [0.2.1] - 2026-12-23
+
+### Added
+
+- `Tab_View` — named frames behind a tab bar; horizontal (top) or
+  vertical (left); arrows rotate tabs, other keys forward to the
+  active frame; 7x7 shrunken tab font + per-tab muted borders
+- `samples/03_widget_tour/` — widget gallery as `Tab_View` frames;
+  nested `Tab_View`, live `Text_Input` in a tab
+
 ## [0.2.0] - 2026-12-23
 
 ### Added

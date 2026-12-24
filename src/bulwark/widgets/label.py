@@ -31,14 +31,21 @@ class Label(Widget):
         text:    string to display (may exceed the rect - clipping
             is by convention).
         color:   glyph color.
-        bg:      optional fill behind the text.
+        bg:      fill color behind the text (default `colors.BG` -
+            clears the rect each draw so shrinking text leaves no
+            residue). ``None`` = transparent; stale pixels may
+            remain under shorter text.
         padding: left/top inset in pixels.
         scale:   integer glyph scale (1 = native 8x8); larger values
             stamp each font pixel as a ``scale x scale`` block.
+        font:    optional `Vector_Font` - draws per codepoint
+            (unicode/styled text); ``scale`` maps to a stroke
+            factor of ``scale * 0.35``.
     """
 
-    def __init__(self, text: str, color=colors.FG, bg=None,
-                 padding: int = 0, scale: int = 1) -> None:
+    def __init__(self, text: str, color=colors.FG, bg=colors.BG,
+                 padding: int = 0, scale: int = 1,
+                 font=None) -> None:
         """Create a label."""
         super().__init__()
         self.text = text
@@ -46,6 +53,7 @@ class Label(Widget):
         self.bg = bg
         self.padding = padding
         self.scale = max(1, scale)
+        self.font = font
 
     def min_size(self) -> tuple:
         """Return ``(len(text) * 8*scale, 8*scale)`` plus padding.
@@ -53,6 +61,11 @@ class Label(Widget):
         Returns:
             ``(width, height)`` in pixels.
         """
+        if self.font is not None:
+            k = self.scale * 0.35
+            return (self.font.text_width(self.text, k)
+                    + self.padding * 2,
+                    int(self.font.cap_h * k) + self.padding * 2)
         g = _GLYPH * self.scale
         return (len(self.text) * g + self.padding * 2,
                 g + self.padding * 2)
@@ -67,6 +80,10 @@ class Label(Widget):
             fb.fill_rect(self.x, self.y, self.w, self.h, self.bg)
         x = self.x + self.padding
         y = self.y + self.padding
+        if self.font is not None:
+            self.font.draw(fb, x, y, self.text, self.color,
+                           self.scale * 0.35)
+            return
         if self.scale == 1:
             fb.text(x, y, self.text, self.color)
             return

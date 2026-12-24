@@ -18,7 +18,7 @@
 #              metadata(version=...) mirrors bulwark.__version__ and
 #              the top CHANGELOG.md entry - all three bump together.
 
-metadata(version="0.2.0",
+metadata(version="0.3.0",
          description="Small MicroPython UI toolkit for framebuffer displays",
          license="MIT")
 
@@ -27,7 +27,10 @@ package("bulwark", (
     "app.py",
     "colors.py",
     "events.py",
+    "font.py",
     "surface.py",
+    "fonts/__init__.py",
+    "fonts/hershey.py",
     "display/__init__.py",
     "display/ppm.py",
     "display/sdl.py",
@@ -40,4 +43,5 @@ package("bulwark", (
     "widgets/panel.py",
     "widgets/label.py",
     "widgets/text_input.py",
+    "widgets/tab_view.py",
 ), base_path="src")

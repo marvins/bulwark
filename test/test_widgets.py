@@ -22,7 +22,8 @@
 from bulwark import App, Key, KeyEvent, Surface, colors
 from bulwark.display.ppm import PPM_Display
 from bulwark.input.script import Script_Input
-from bulwark.widgets import V_Stack, H_Stack, Panel, Label, Text_Input
+from bulwark.widgets import (V_Stack, H_Stack, Panel, Label,
+                             Text_Input, Tab_View)
 
 
 class _Mem_Display:
@@ -95,6 +96,46 @@ def main() -> None:
     assert disp.presents == 1             # queued events coalesce
                                           # into one repaint per tick
     assert not app.running                # quit stopped the loop
+
+    # --- Tab_View ----------------------------------------------------
+    f1, f2 = Label("one"), Text_Input()
+    tv = Tab_View([("A", f1), ("B", f2)])
+    tv.layout(0, 0, 100, 50)
+    # top bar = 7px tab font + pad*2 + 1 separator = 12; frames
+    # get the remainder
+    assert (f1.y, f1.h) == (12, 38) and f1.x == 0
+    assert tv.active == 0 and tv.focusable
+    assert tv.on_key(KeyEvent(Key.RIGHT))          # rotate to B
+    assert tv.active == 1
+    assert tv.on_key(KeyEvent(Key.RIGHT))          # wraps to A
+    assert tv.active == 0
+    # non-arrow keys forward to the active frame
+    tv.next()
+    assert tv.active == 1 and tv.on_key(KeyEvent("z"))
+    assert f2.text == "z"
+    # focusables: self + active frame's
+    assert tv.focusables()[0] is tv and f2 in tv.focusables()
+
+    tvv = Tab_View([("A", f1), ("B", f2)], vertical=True)
+    tvv.layout(0, 0, 100, 50)
+    assert tvv.on_key(KeyEvent(Key.DOWN)) and tvv.active == 1
+
+    # --- Panel scrolling ---------------------------------------------
+    tall = V_Stack([Label("row%d" % i) for i in range(10)])
+    sp = Panel(tall, title="L", pad=1)
+    sp.layout(0, 0, 100, 40)
+    assert sp._overflow > 0 and sp.focusable
+    first_y = tall.children[0].y
+    sp.on_key(KeyEvent(Key.DOWN))
+    assert sp.scroll_y == 8 and tall.children[0].y < first_y
+    sp.on_key(KeyEvent(Key.END))
+    assert sp.scroll_y == sp._overflow
+    # scrollbar: a focused scrollable panel is focusable
+    assert sp in sp.focusables()
+    # non-overflowing panel stays unfocusable
+    fp = Panel(Label("x"))
+    fp.layout(0, 0, 60, 30)
+    assert not fp.focusable
 
     # --- draw smoke: everything renders into one Surface -----------
     fb = Surface(64, 64)

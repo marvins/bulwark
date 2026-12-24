@@ -87,6 +87,21 @@ def main():
     s3.scroll(0, 1)
     assert s3.get_pixel(0, 1) == 0xFFFF            # line moved down
 
+    # --- clipping ------------------------------------------------------
+    sc = Surface(40, 40)
+    sc.set_clip(10, 10, 20, 20)
+    sc.fill_rect(0, 0, 40, 40, colors.WHITE)
+    for y in range(40):
+        for x in range(40):
+            inside = 10 <= x < 30 and 10 <= y < 30
+            assert bool(sc.get_pixel(x, y)) == inside
+    sc.line(0, 0, 39, 39, colors.RED)      # clipped line
+    assert sc.get_pixel(5, 5) == 0 and sc.get_pixel(15, 15) != 0
+    sc.text(0, 18, "Z", colors.WHITE)      # glyph clipped mid-cell
+    sc.clear_clip()
+    sc.pixel(0, 0, colors.WHITE)
+    assert sc.get_pixel(0, 0) != 0         # unclipped again
+
     # --- Color ---------------------------------------------------------
     c = colors.RED
     assert c.pack() == 0xF800

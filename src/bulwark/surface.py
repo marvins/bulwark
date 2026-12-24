@@ -55,6 +55,7 @@ class Surface:
         self.buf = bytearray(self.pitch * height)
         self._view = framebuf.FrameBuffer(self.buf, width, height,
                                           framebuf.RGB565)
+        self._clip = None
 
     @staticmethod
     def pack(r: int, g: int, b: int) -> int:
@@ -95,6 +96,27 @@ class Surface:
         """
         return self._view
 
+    def set_clip(self, x: int, y: int, w: int, h: int) -> None:
+        """Restrict drawing to a rect (widget panels, scroll views).
+
+        Args:
+            x, y: top-left of the clip rect in pixels.
+            w, h: clip rect size; intersected with the surface bounds.
+
+        Note:
+            `pixel`, `fill_rect`, `rect`, `line`, and `text` honor the
+            clip; `blit`/`scroll` are whole-buffer ops and do not.
+        """
+        x0 = max(0, x)
+        y0 = max(0, y)
+        x1 = min(self.width, x + w)
+        y1 = min(self.height, y + h)
+        self._clip = (x0, y0, max(0, x1 - x0), max(0, y1 - y0))
+
+    def clear_clip(self) -> None:
+        """Remove the clip rect (draw to the whole surface)."""
+        self._clip = None
+
     def pixel(self, x: int, y: int, color) -> None:
         """Set one pixel.
 
@@ -103,6 +125,10 @@ class Surface:
             y:     row, 0-based.
             color: `Color`, (r,g,b) tuple, or packed int.
         """
+        if self._clip is not None:
+            cx, cy, cw, ch = self._clip
+            if not (cx <= x < cx + cw and cy <= y < cy + ch):
+                return
         self._view.pixel(x, y, self._to_packed(color))
 
     def get_pixel(self, x: int, y: int) -> int:
@@ -128,6 +154,14 @@ class Surface:
             h:     height in pixels.
             color: `Color`, (r,g,b) tuple, or packed int.
         """
+        if self._clip is not None:
+            cx, cy, cw, ch = self._clip
+            x0, y0 = max(x, cx), max(y, cy)
+            w = min(x + w, cx + cw) - x0
+            h = min(y + h, cy + ch) - y0
+            x, y = x0, y0
+            if w <= 0 or h <= 0:
+                return
         self._view.fill_rect(x, y, w, h, self._to_packed(color))
 
     def rect(self, x: int, y: int, w: int, h: int,
@@ -141,20 +175,14 @@ class Surface:
             h:     height in pixels.
             color: `Color`, (r,g,b) tuple, or packed int.
         """
+        if self._clip is not None:
+            # Four clipped edges.
+            self.fill_rect(x, y, w, 1, color)
+            self.fill_rect(x, y + h - 1, w, 1, color)
+            self.fill_rect(x, y, 1, h, color)
+            self.fill_rect(x + w - 1, y, 1, h, color)
+            return
         self._view.rect(x, y, w, h, self._to_packed(color))
-
-    def line(self, x0: int, y0: int, x1: int, y1: int,
-             color) -> None:
-        """Draw a Bresenham line between two points (inclusive).
-
-        Args:
-            x0:    start column.
-            y0:    start row.
-            x1:    end column.
-            y1:    end row.
-            color: `Color`, (r,g,b) tuple, or packed int.
-        """
-        self._view.line(x0, y0, x1, y1, self._to_packed(color))
 
     def scroll(self, dx: int, dy: int) -> None:
         """Shift the whole buffer by (dx, dy) pixels.
@@ -169,6 +197,42 @@ class Surface:
         """
         self._view.scroll(dx, dy)
 
+    def line(self, x0: int, y0: int, x1: int, y1: int,
+             color) -> None:
+        """Draw a Bresenham line between two points (inclusive).
+
+        Args:
+            x0:    start column.
+            y0:    start row.
+            x1:    end column.
+            y1:    end row.
+            color: `Color`, (r,g,b) tuple, or packed int.
+
+        Note:
+            With a clip set this falls back to a per-pixel Python
+            walk (slower) so strokes clip exactly.
+        """
+        packed = self._to_packed(color)
+        if self._clip is None:
+            self._view.line(x0, y0, x1, y1, packed)
+            return
+        dx = abs(x1 - x0)
+        dy = -abs(y1 - y0)
+        sx = 1 if x0 < x1 else -1
+        sy = 1 if y0 < y1 else -1
+        err = dx + dy
+        while True:
+            self.pixel(x0, y0, packed)
+            if x0 == x1 and y0 == y1:
+                break
+            e2 = 2 * err
+            if e2 >= dy:
+                err += dy
+                x0 += sx
+            if e2 <= dx:
+                err += dx
+                y0 += sy
+
     def text(self, x: int, y: int, s: str, color) -> None:
         """Draw a string in framebuf's built-in 8x8 monospace font.
 
@@ -178,7 +242,26 @@ class Surface:
             s:     text; glyphs are fixed 8x8, single row.
             color: `Color`, (r,g,b) tuple, or packed int.
         """
+        if self._clip is not None:
+            # Stamp through a mask so glyphs clip mid-cell.
+            self._clipped_text(x, y, s, color)
+            return
         self._view.text(s, x, y, self._to_packed(color))
+
+    def _clipped_text(self, x: int, y: int, s: str, color) -> None:
+        """Clip-aware builtin-font draw (mask + stamped pixels)."""
+        packed = self._to_packed(color)
+        mask = framebuf.FrameBuffer(bytearray(8), 8, 8,
+                                    framebuf.MONO_HLSB)
+        for ch in s:
+            for i in range(8):
+                mask.hline(0, i, 8, 0)
+            mask.text(ch, 0, 0, 1)
+            for row in range(8):
+                for col in range(8):
+                    if mask.pixel(col, row):
+                        self.pixel(x + col, y + row, packed)
+            x += 8
 
     def blit(self, src, x: int, y: int) -> None:
         """Draw another framebuffer at offset (x, y).

@@ -22,3 +22,4 @@ from .stack import Stack, V_Stack, H_Stack
 from .panel import Panel
 from .label import Label
 from .text_input import Text_Input
+from .tab_view import Tab_View
