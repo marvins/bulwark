@@ -35,6 +35,13 @@ def main() -> None:
                 if fb2.get_pixel(x, y))
     assert g_w > 0 and g_lit > 10          # real greek, not a box
 
+    # plus-minus: real glyph, wider than a lone bar, no tofu
+    fb_pm = Surface(160, 40)
+    f.draw(fb_pm, 0, 0, "±", colors.WHITE, 0.8)
+    assert f.text_width("±", 1.0) == 26   # 2 * half-advance 13
+    assert sum(1 for y in range(40) for x in range(20)
+               if fb_pm.get_pixel(x, y)) > 30
+
     # missing codepoint -> tofu box (a rect outline)
     fb3 = Surface(160, 40)
     f.draw(fb3, 0, 0, "√", colors.WHITE, 0.8)

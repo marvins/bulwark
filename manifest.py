@@ -18,7 +18,7 @@
 #              metadata(version=...) mirrors bulwark.__version__ and
 #              the top CHANGELOG.md entry - all three bump together.
 
-metadata(version="0.3.0",
+metadata(version="0.3.2",
          description="Small MicroPython UI toolkit for framebuffer displays",
          license="MIT")
 

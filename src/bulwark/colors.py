@@ -114,10 +114,13 @@ YELLOW  = Color(235, 220, 60)
 ORANGE  = Color(255, 160, 60)
 GRAY    = Color(128, 128, 128)
 
-#  Semantic theme slots (overboard-ish defaults; rebind to theme)
+#  Semantic theme slots (overboard-ish defaults). Each slot is its
+#  own Color object - never an alias of a base color - so a theme can
+#  mutate a slot's r/g/b in place without recoloring the base table.
 BG      = Color(24, 24, 40)          # app background
 FG      = Color(235, 235, 245)       # primary text/borders
-ACCENT  = CYAN                       # rules, highlights, cursor
+ACCENT  = Color(88, 209, 235)        # rules, highlights, cursor
 MUTED   = Color(130, 130, 150)       # dimmed text/inactive chrome
-WARN    = ORANGE                     # warnings, prompt markers
-ERROR   = RED                        # errors
+WARN    = Color(255, 160, 60)        # warnings, prompt markers
+ERROR   = Color(255, 0, 0)           # errors
+CURSOR_BG = Color(36, 40, 62)        # caret cell background (lifted BG)

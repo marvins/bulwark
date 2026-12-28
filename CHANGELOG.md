@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.3.2] - 2026-12-26
+
+### Added
+
+- **`CURSOR_BG` theme slot** — a slightly-lifted background shade for
+  block-caret cells; themeable via `ui.theme.cursor_bg`.
+
+### Fixed
+
+- **Half-advance bug in `Vector_Font`** — the Hershey table's `o`
+  field is the glyph half-advance (design cell is `2*o` wide), but
+  `text_width()`/`draw()` advanced only `o`, overlapping every glyph
+  pair by half its cell (visible as "4ac" colliding in math-viz).
+- **Theme slots aliased base colors** — `ACCENT`/`WARN`/`ERROR`
+  shared the `CYAN`/`ORANGE`/`RED` `Color` objects, so mutating a
+  slot recolored the base table. Slots are now distinct objects so
+  themes can mutate r/g/b in place.
+
+## [0.3.1] - 2026-12-24
+
+
+### Added
+
+- **``±`` (plus-minus) glyph** in the Hershey `SIMPLEX` table — the
+  first math symbol beyond ASCII; used by overboard's math-viz.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

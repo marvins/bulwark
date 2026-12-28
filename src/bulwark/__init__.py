@@ -24,7 +24,7 @@ Top-level package: re-exports the pieces most apps need first
 top CHANGELOG.md entry — all three bump together (see CLAUDE.md).
 """
 
-__version__ = "0.3.0"
+__version__ = "0.3.2"
 
 #  Project Modules
 from . import colors

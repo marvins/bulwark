@@ -68,7 +68,9 @@ class Vector_Font:
         w = 0
         for ch in s:
             g = self.table.get(ch)
-            w += g[0] if g else self.space
+            # The table's 'o' field is the half-advance; the full
+            # cell a glyph occupies is 2*o.
+            w += (2 * g[0]) if g else self.space
         return int(w * k)
 
     def draw(self, fb, x: int, y: int, s: str, color, k: float,
@@ -102,7 +104,7 @@ class Vector_Font:
                     if bold:
                         self._seg(fb, x + 1, y, poly[i], poly[i + 1],
                                   color, k, italic)
-            x += int(adv * k)
+            x += int(2 * adv * k)   # 'o' is the half-advance
         return x - x0
 
     def _seg(self, fb, x, y, p0, p1, color, k, italic):
